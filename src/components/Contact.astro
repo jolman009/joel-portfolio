@@ -2,6 +2,7 @@
 import { site } from '../data/site';
 
 const endpoint = site.formEndpoint;
+const email = site.links.email;
 const socials = [
   { label: 'GitHub', href: site.links.github },
   { label: 'LinkedIn', href: site.links.linkedin },
@@ -16,9 +17,13 @@ const socials = [
       <p class="lede">
         Tell me what you're working on and where you're stuck. I reply to every message within two business days.
       </p>
-      <p class="direct">
-        Prefer email? Write to <a href={`mailto:${site.links.email}`}>{site.links.email}</a>
-      </p>
+      {
+        email && (
+          <p class="direct">
+            Prefer email? Write to <a href={`mailto:${email}`}>{email}</a>
+          </p>
+        )
+      }
       <ul class="socials" role="list">
         {
           socials.map((s) => (
@@ -36,10 +41,10 @@ const socials = [
     <form
       class="contact-form"
       method="post"
-      action={endpoint || `mailto:${site.links.email}`}
+      action={endpoint || (email ? `mailto:${email}` : undefined)}
       enctype={endpoint ? undefined : 'text/plain'}
       data-endpoint={endpoint}
-      data-email={site.links.email}
+      data-email={email}
       novalidate
     >
       <div class="field">
@@ -63,6 +68,8 @@ const socials = [
         <label for="contact-message">Message</label>
         <textarea id="contact-message" class="input" name="message" required></textarea>
       </div>
+
+      <input type="hidden" name="_subject" value="New message from your portfolio" />
 
       <!-- Spam protection: real visitors never see or fill this field. Bots usually do. -->
       <div class="honeypot" aria-hidden="true">
@@ -247,6 +254,11 @@ const socials = [
     const endpoint = form.dataset.endpoint;
 
     // No form service configured: open the visitor's email app with the message filled in.
+    if (!endpoint && !form.dataset.email) {
+      say('This form isn’t connected yet. Reach me on GitHub or X in the meantime.', 'error');
+      return;
+    }
+
     if (!endpoint) {
       const subject = encodeURIComponent(`Project inquiry from ${data.get('name')}`);
       const body = encodeURIComponent(`${data.get('message')}\n\n${data.get('name')}\n${data.get('email')}`);
@@ -267,7 +279,12 @@ const socials = [
       form.reset();
       say('Message sent. I’ll reply within two business days.');
     } catch {
-      say(`Message not sent. Check your connection and try again, or email ${form.dataset.email}.`, 'error');
+      say(
+        form.dataset.email
+          ? `Message not sent. Check your connection and try again, or email ${form.dataset.email}.`
+          : 'Message not sent. Check your connection and try again.',
+        'error',
+      );
     } finally {
       button.disabled = false;
     }

@@ -3,7 +3,7 @@ import { site } from '../data/site';
 
 const year = new Date().getFullYear();
 const links = [
-  { label: 'Email', href: `mailto:${site.links.email}` },
+  { label: 'Email', href: site.links.email ? `mailto:${site.links.email}` : '' },
   { label: 'GitHub', href: site.links.github },
   { label: 'LinkedIn', href: site.links.linkedin },
   { label: 'X', href: site.links.x },

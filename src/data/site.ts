@@ -26,8 +26,9 @@ export const site = {
   availability: 'Open to freelance projects and full-time roles.',
 
   links: {
-    // TODO: replace the email with the address you want visitors to use.
-    email: 'hello@joelguzman.dev',
+    // Optional. A public email shown next to the form. Leave empty to keep your address
+    // private: messages from the contact form reach you through Formspree instead.
+    email: '',
     github: 'https://github.com/jolman009',
     // Add your LinkedIn profile URL here. Left empty, it's hidden everywhere.
     linkedin: '',
@@ -35,10 +36,11 @@ export const site = {
   },
 
   /**
-   * Contact form endpoint.
-   * Leave empty to have the form open the visitor's email app (no service needed).
-   * To receive messages directly, create a free form at https://formspree.io and paste
-   * its endpoint here, for example 'https://formspree.io/f/abcdwxyz'.
+   * Contact form endpoint from Formspree (https://formspree.io), for example
+   * 'https://formspree.io/f/abcdwxyz'. Messages are emailed to the address on your
+   * Formspree account, which visitors never see.
+   * If this is empty, the form falls back to opening the visitor's email app,
+   * which only works when `links.email` is set.
    */
   formEndpoint: '',
 
