@@ -42,7 +42,7 @@ export const site = {
    * If this is empty, the form falls back to opening the visitor's email app,
    * which only works when `links.email` is set.
    */
-  formEndpoint: '',
+  formEndpoint: 'https://formspree.io/f/xdezkkyb',
 
   /** Path to your photo in /public. Leave empty to show the placeholder. */
   photo: '',
