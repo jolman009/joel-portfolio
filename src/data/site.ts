@@ -44,7 +44,7 @@ export const site = {
   formEndpoint: 'https://formspree.io/f/xdezkkyb',
 
   /** Path to your photo in /public. Leave empty to show the placeholder. */
-  photo: '',
+  photo: '/joel-guzman.webp',
 
   /** Skills grouped by area. Order matters: put what you're strongest at first. */
   skills: [

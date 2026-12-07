@@ -30,6 +30,7 @@ const personSchema = {
   name: site.name,
   jobTitle: site.title,
   url: site.url,
+  ...(site.photo ? { image: new URL(site.photo, site.url).href } : {}),
   address: { '@type': 'PostalAddress', addressLocality: 'Brownsville', addressRegion: 'TX', addressCountry: 'US' },
   sameAs: [site.links.github, site.links.linkedin, site.links.x].filter(Boolean),
 };

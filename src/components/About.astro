@@ -7,7 +7,7 @@ import { site } from '../data/site';
     <div class="photo">
       {
         site.photo ? (
-          <img src={site.photo} alt={`Portrait of ${site.name}`} width="640" height="800" loading="lazy" decoding="async" />
+          <img src={site.photo} alt={`Portrait of ${site.name}`} width="648" height="648" loading="lazy" decoding="async" />
         ) : (
           <div class="photo-placeholder" role="img" aria-label="Photo placeholder">
             <span aria-hidden="true">JG</span>
@@ -67,23 +67,26 @@ import { site } from '../data/site';
     max-width: 22rem;
   }
 
-  /* On small screens, lead with the words and keep the photo modest. */
+  /* On small screens, a compact portrait above the heading. */
   @media (max-width: 55.99rem) {
     .photo {
-      order: 1;
-      max-width: 14rem;
+      max-width: 9rem;
     }
+  }
+
+  .photo img {
+    aspect-ratio: 1;
   }
 
   .photo img,
   .photo-placeholder {
     width: 100%;
-    aspect-ratio: 4 / 5;
     object-fit: cover;
     border-radius: var(--radius-lg);
   }
 
   .photo-placeholder {
+    aspect-ratio: 4 / 5;
     display: grid;
     place-items: center;
     background:

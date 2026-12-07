@@ -109,7 +109,7 @@ vercel --prod
 - [x] `src/data/site.ts`: LinkedIn link. Contact form connected to Formspree.
 - [ ] Optional: a public `email` (hidden while empty).
 - [ ] `src/data/site.ts`: review `skills`.
-- [ ] Photo: add `public/joel.jpg` (4:5, about 800×1000) and set `photo: '/joel.jpg'`.
+- [x] Photo: `public/joel-guzman.webp`.
 - [x] `src/data/projects.ts`: real projects, imported from Project Switchboard.
 - [ ] `public/projects/`: add real screenshots for JotFlow and Project Switchboard (both use illustrations for now).
 - [ ] JotFlow: fix the live site (it fails with "supabaseUrl is required"), then add its `liveUrl`.
