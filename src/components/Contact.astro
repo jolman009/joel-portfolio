@@ -1,0 +1,275 @@
+---
+import { site } from '../data/site';
+
+const endpoint = site.formEndpoint;
+const socials = [
+  { label: 'GitHub', href: site.links.github },
+  { label: 'LinkedIn', href: site.links.linkedin },
+  { label: 'X', href: site.links.x },
+].filter((s) => s.href);
+---
+
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <div class="contact-intro">
+      <h2 id="contact-title">Let's build something</h2>
+      <p class="lede">
+        Tell me what you're working on and where you're stuck. I reply to every message within two business days.
+      </p>
+      <p class="direct">
+        Prefer email? Write to <a href={`mailto:${site.links.email}`}>{site.links.email}</a>
+      </p>
+      <ul class="socials" role="list">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener me">
+                {s.label}
+                <span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <form
+      class="contact-form"
+      method="post"
+      action={endpoint || `mailto:${site.links.email}`}
+      enctype={endpoint ? undefined : 'text/plain'}
+      data-endpoint={endpoint}
+      data-email={site.links.email}
+      novalidate
+    >
+      <div class="field">
+        <label for="contact-name">Name</label>
+        <input id="contact-name" class="input" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="contact-email">Email</label>
+        <input
+          id="contact-email"
+          class="input"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          aria-describedby="contact-email-hint"
+        />
+        <p id="contact-email-hint" class="hint">So I can reply. I won't add you to any list.</p>
+      </div>
+      <div class="field">
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" class="input" name="message" required></textarea>
+      </div>
+
+      <!-- Spam protection: real visitors never see or fill this field. Bots usually do. -->
+      <div class="honeypot" aria-hidden="true">
+        <label for="contact-website">Leave this field empty</label>
+        <input id="contact-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <button class="btn btn-primary" type="submit">Send message</button>
+      <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--ink);
+    color: var(--bg);
+    border-top: 0 !important;
+
+    /* Re-map tokens so form controls and links read well on the dark band. */
+    --line: color-mix(in srgb, var(--bg) 22%, var(--ink));
+    --muted: color-mix(in srgb, var(--bg) 72%, var(--ink));
+    --surface: color-mix(in srgb, var(--bg) 6%, var(--ink));
+    --focus: var(--accent-soft);
+  }
+
+  :global([data-theme='dark']) .contact {
+    background: var(--surface-2);
+    color: var(--ink);
+    --line: #36515c;
+    --muted: #a9bcc5;
+    --surface: #132229;
+    --focus: #8fe0e5;
+  }
+
+  .contact :global(.input) {
+    color: inherit;
+  }
+
+  .contact-grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  @media (min-width: 56rem) {
+    .contact-grid {
+      grid-template-columns: 1fr 1.1fr;
+    }
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .lede {
+    margin-top: 1rem;
+    max-width: 40ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .direct {
+    margin-top: 1.5rem;
+  }
+
+  .contact a {
+    color: inherit;
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .socials a {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .socials a:hover {
+    border-color: currentColor;
+  }
+
+  .contact-form {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .contact-form .btn-primary {
+    justify-self: start;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .contact-form .btn-primary:hover {
+    background: var(--accent-soft);
+  }
+
+  :global([data-theme='dark']) .contact-form .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :global([data-theme='dark']) .contact-form .btn-primary:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-status {
+    min-height: 1.6em;
+    font-weight: 700;
+  }
+
+  .form-status[data-state='error'] {
+    color: #ffb4a8;
+  }
+
+  :global([data-theme='light']) .contact .form-status[data-state='error'] {
+    color: #ffc2b8;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.contact-form')!;
+  const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const loadedAt = Date.now();
+
+  const say = (message: string, state: 'ok' | 'error' = 'ok') => {
+    status.textContent = message;
+    status.dataset.state = state;
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+
+    // Spam checks: the hidden field must be empty, and humans take more than 3 seconds.
+    if (data.get('_gotcha') || Date.now() - loadedAt < 3000) {
+      say('Message sent. Thanks!');
+      form.reset();
+      return;
+    }
+
+    // Validation with specific messages.
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+    const invalid = fields.find((field) => !field.checkValidity() || !field.value.trim());
+    fields.forEach((field) => field.removeAttribute('aria-invalid'));
+    if (invalid) {
+      invalid.setAttribute('aria-invalid', 'true');
+      const label = form.querySelector(`label[for="${invalid.id}"]`)?.textContent ?? 'This field';
+      say(
+        invalid.type === 'email' && invalid.value
+          ? 'Enter an email address like name@example.com.'
+          : `${label} is required.`,
+        'error',
+      );
+      invalid.focus();
+      return;
+    }
+
+    const endpoint = form.dataset.endpoint;
+
+    // No form service configured: open the visitor's email app with the message filled in.
+    if (!endpoint) {
+      const subject = encodeURIComponent(`Project inquiry from ${data.get('name')}`);
+      const body = encodeURIComponent(`${data.get('message')}\n\n${data.get('name')}\n${data.get('email')}`);
+      window.location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${body}`;
+      say('Your email app should open with the message ready to send.');
+      return;
+    }
+
+    button.disabled = true;
+    say('Sending…');
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      form.reset();
+      say('Message sent. I’ll reply within two business days.');
+    } catch {
+      say(`Message not sent. Check your connection and try again, or email ${form.dataset.email}.`, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

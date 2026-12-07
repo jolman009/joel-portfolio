@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Projects from '../components/Projects.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base>
+  <div id="top"></div>
+  <Header />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <Projects />
+    <About />
+    <Experience />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

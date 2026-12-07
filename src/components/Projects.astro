@@ -1,0 +1,316 @@
+---
+import NowBuilding from './NowBuilding.astro';
+import ProjectCard from './ProjectCard.astro';
+import ProjectDialog from './ProjectDialog.astro';
+import { projectsByUpdate } from '../data/projects';
+
+const types = [...new Set(projectsByUpdate.map((p) => p.type))].sort();
+const techs = [...new Set(projectsByUpdate.flatMap((p) => p.techStack))].sort((a, b) => a.localeCompare(b));
+
+const counts = {
+  all: projectsByUpdate.length,
+  'in-production': projectsByUpdate.filter((p) => p.status === 'in-production').length,
+  'in-development': projectsByUpdate.filter((p) => p.status === 'in-development').length,
+};
+
+const tabs = [
+  { value: 'all', label: 'All' },
+  { value: 'in-production', label: 'In production' },
+  { value: 'in-development', label: 'In development' },
+] as const;
+---
+
+<section id="projects" class="section" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="projects-title">Projects</h2>
+      <p>Apps and websites I've shipped, and the ones I'm building now.</p>
+    </div>
+
+    <NowBuilding />
+
+    <div class="controls">
+      <div class="tabs" role="group" aria-label="Show projects by status">
+        {
+          tabs.map((tab, i) => (
+            <button type="button" class="tab" data-status-filter={tab.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {tab.label}
+              <span class="tab-count">{counts[tab.value]}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="filters">
+        <div class="field search-field">
+          <label for="project-search">Search</label>
+          <input id="project-search" class="input" type="search" placeholder="Name, feature or tool" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="project-type">Type</label>
+          <select id="project-type" class="input">
+            <option value="">All types</option>
+            {types.map((type) => <option value={type}>{type}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="project-tech">Tech</label>
+          <select id="project-tech" class="input">
+            <option value="">All tech</option>
+            {techs.map((tech) => <option value={tech}>{tech}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="project-sort">Sort by</label>
+          <select id="project-sort" class="input">
+            <option value="updated">Recently updated</option>
+            <option value="start">Newest first</option>
+            <option value="title">Name, A to Z</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <p class="result-count" aria-live="polite" data-result-count>Showing all {projectsByUpdate.length} projects</p>
+
+    <ul class="grid" role="list" data-project-grid>
+      {projectsByUpdate.map((project) => <ProjectCard project={project} />)}
+    </ul>
+
+    <div class="empty" data-empty hidden>
+      <p>No projects match those filters.</p>
+      <button class="btn btn-quiet" type="button" data-reset>Clear filters</button>
+    </div>
+  </div>
+
+  {projectsByUpdate.map((project) => <ProjectDialog project={project} />)}
+</section>
+
+<style>
+  .controls {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.3rem;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--surface-2);
+    border-radius: 999px;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.6rem;
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 700 var(--step--1) / 1 var(--font-body);
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    background: var(--surface);
+  }
+
+  .tab[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .tab-count {
+    min-width: 1.5rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filters {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  @media (min-width: 56rem) {
+    .filters {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+  }
+
+  .result-count {
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .grid {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding: 2rem;
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+  }
+
+  .empty[hidden] {
+    display: none;
+  }
+
+  /* Scroll reveal: cards rise in once, the first time the grid scrolls into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .grid:not(.is-revealed) > :global(.card) {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .grid.is-revealed > :global(.card) {
+      transition:
+        opacity 500ms var(--ease),
+        transform 500ms var(--ease),
+        border-color 200ms var(--ease),
+        box-shadow 200ms var(--ease);
+      transition-delay: calc(var(--i, 0) * 70ms), calc(var(--i, 0) * 70ms), 0ms, 0ms;
+    }
+  }
+</style>
+
+<script>
+  type Status = 'all' | 'in-production' | 'in-development';
+
+  const grid = document.querySelector<HTMLUListElement>('[data-project-grid]')!;
+  const cards = [...grid.querySelectorAll<HTMLLIElement>('.card')];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-status-filter]')];
+  const search = document.getElementById('project-search') as HTMLInputElement;
+  const typeSelect = document.getElementById('project-type') as HTMLSelectElement;
+  const techSelect = document.getElementById('project-tech') as HTMLSelectElement;
+  const sortSelect = document.getElementById('project-sort') as HTMLSelectElement;
+  const count = document.querySelector<HTMLElement>('[data-result-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+  let status: Status = 'all';
+
+  const statusWords: Record<Status, string> = {
+    all: '',
+    'in-production': ' in production',
+    'in-development': ' in development',
+  };
+
+  function apply() {
+    const query = search.value.trim().toLowerCase();
+    const type = typeSelect.value;
+    const tech = techSelect.value;
+
+    const sorted = [...cards].sort((a, b) => {
+      const sort = sortSelect.value;
+      if (sort === 'title') return a.dataset.title!.localeCompare(b.dataset.title!);
+      if (sort === 'start') return b.dataset.start!.localeCompare(a.dataset.start!);
+      return b.dataset.updated!.localeCompare(a.dataset.updated!);
+    });
+
+    let visible = 0;
+    sorted.forEach((card) => {
+      const match =
+        (status === 'all' || card.dataset.status === status) &&
+        (!type || card.dataset.type === type) &&
+        (!tech || card.dataset.tech!.split('|').includes(tech)) &&
+        (!query || card.dataset.search!.includes(query));
+
+      card.hidden = !match;
+      if (match) card.style.setProperty('--i', String(visible++));
+      grid.append(card); // re-appending moves the card into sorted order
+    });
+
+    const filtered = query || type || tech || status !== 'all';
+    count.textContent = filtered
+      ? `Showing ${visible} of ${cards.length} projects${statusWords[status]}`
+      : `Showing all ${cards.length} projects`;
+    empty.hidden = visible > 0;
+  }
+
+  tabs.forEach((tab) =>
+    tab.addEventListener('click', () => {
+      status = tab.dataset.statusFilter as Status;
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+      apply();
+    }),
+  );
+
+  search.addEventListener('input', apply);
+  [typeSelect, techSelect, sortSelect].forEach((el) => el.addEventListener('change', apply));
+
+  document.querySelector('[data-reset]')!.addEventListener('click', () => {
+    search.value = '';
+    typeSelect.value = '';
+    techSelect.value = '';
+    status = 'all';
+    tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === 0)));
+    apply();
+    search.focus();
+  });
+
+  apply();
+
+  // Scroll reveal for the project grid.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          grid.classList.add('is-revealed');
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    observer.observe(grid);
+  } else {
+    grid.classList.add('is-revealed');
+  }
+
+  // Project detail dialogs. Any element with data-open-project="slug" opens one.
+  function openProject(slug: string) {
+    const dialog = document.getElementById(`project-${slug}`) as HTMLDialogElement | null;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    history.replaceState(null, '', `#project-${slug}`);
+  }
+
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as HTMLElement).closest<HTMLElement>('[data-open-project]');
+    if (!trigger) return;
+    event.preventDefault();
+    openProject(trigger.dataset.openProject!);
+  });
+
+  document.querySelectorAll<HTMLDialogElement>('.project-dialog').forEach((dialog) => {
+    // Close when the backdrop (outside the dialog box) is clicked.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      history.replaceState(null, '', location.pathname + location.search);
+    });
+  });
+
+  // Deep links: /#project-cruce opens that project.
+  const openFromHash = () => {
+    if (location.hash.startsWith('#project-')) openProject(location.hash.replace('#project-', ''));
+  };
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+</script>

@@ -1,0 +1,322 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import { formatMonth, type Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const id = `project-${project.slug}`;
+const hasLinks = !project.isPrivate && (project.liveUrl || project.repoUrl);
+---
+
+<dialog class="project-dialog" id={id} aria-labelledby={`${id}-title`}>
+  <div class="dialog-inner">
+    <header class="dialog-head">
+      <div class="dialog-badges">
+        <StatusBadge status={project.status} isPrivate={project.isPrivate} />
+        <span class="badge badge-type">{project.type}</span>
+      </div>
+      <form method="dialog">
+        <button class="dialog-close" type="submit" aria-label={`Close ${project.title}`}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </form>
+    </header>
+
+    <h2 id={`${id}-title`}>{project.title}</h2>
+    <p class="dialog-dates">
+      Started {formatMonth(project.startDate)}, updated {formatMonth(project.lastUpdated)}
+    </p>
+
+    {
+      project.screenshots.length > 0 && (
+        <div class="gallery" role="region" aria-label={`${project.title} screenshots`} tabindex="0">
+          {project.screenshots.map((shot) => (
+            <figure>
+              <img src={shot.src} alt={shot.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="dialog-grid">
+      <div class="dialog-main">
+        {project.details.map((paragraph) => <p>{paragraph}</p>)}
+
+        <h3>Key features</h3>
+        <ul>
+          {project.features.map((feature) => <li>{feature}</li>)}
+        </ul>
+
+        {
+          project.challenges?.length ? (
+            <>
+              <h3>Challenges</h3>
+              <ul>
+                {project.challenges.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          ) : null
+        }
+
+        {
+          project.outcomes?.length ? (
+            <>
+              <h3>Outcomes</h3>
+              <ul>
+                {project.outcomes.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          ) : null
+        }
+      </div>
+
+      <aside class="dialog-side">
+        {
+          project.status === 'in-development' && (
+            <div class="side-block next">
+              {project.progress !== undefined && (
+                <div class="progress">
+                  <div class="progress-label">
+                    <span>Progress</span>
+                    <span>{project.progress}%</span>
+                  </div>
+                  <div
+                    class="progress-track"
+                    role="progressbar"
+                    aria-label={`${project.title} progress`}
+                    aria-valuenow={project.progress}
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <div class="progress-fill" style={`width: ${project.progress}%`} />
+                  </div>
+                </div>
+              )}
+              {project.nextUp && (
+                <p>
+                  <strong>What's next:</strong> {project.nextUp}
+                </p>
+              )}
+            </div>
+          )
+        }
+
+        <div class="side-block">
+          <h3>My role</h3>
+          <p>{project.role}</p>
+        </div>
+
+        <div class="side-block">
+          <h3>Built with</h3>
+          <ul class="chips" role="list">
+            {project.techStack.map((tech) => <li class="chip">{tech}</li>)}
+          </ul>
+        </div>
+
+        <div class="side-block">
+          {
+            project.isPrivate ? (
+              <p class="private-note">
+                This project is under NDA, so the code and live site aren't public. Happy to walk through it on a call.
+              </p>
+            ) : hasLinks ? (
+              <div class="dialog-links">
+                {project.liveUrl && (
+                  <a class="btn btn-primary" href={project.liveUrl} target="_blank" rel="noopener">
+                    Visit live site<span class="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a class="btn btn-secondary" href={project.repoUrl} target="_blank" rel="noopener">
+                    View code<span class="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+            ) : (
+              <p class="private-note">Links will be added when it launches.</p>
+            )
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .project-dialog {
+    width: min(100% - 1.5rem, 60rem);
+    max-height: min(100dvh - 1.5rem, 56rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.45);
+  }
+
+  .project-dialog::backdrop {
+    background: rgb(6 18 24 / 0.6);
+    backdrop-filter: blur(3px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .project-dialog[open] {
+      animation: dialog-in 260ms var(--ease);
+    }
+
+    @keyframes dialog-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+    }
+  }
+
+  .dialog-inner {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+  }
+
+  .dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .dialog-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .dialog-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .dialog-close:hover {
+    border-color: var(--ink);
+  }
+
+  h2 {
+    font-size: var(--step-3);
+  }
+
+  .dialog-dates {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 1rem;
+    margin-block: 1.5rem 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    border-radius: var(--radius);
+  }
+
+  .gallery:has(figure + figure) {
+    grid-auto-columns: 88%;
+  }
+
+  .gallery figure {
+    margin: 0;
+    scroll-snap-align: start;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+
+  .gallery img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .dialog-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 48rem) {
+    .dialog-grid {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+
+  .dialog-main {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    max-width: 65ch;
+  }
+
+  .dialog-main h3 {
+    margin-top: 0.75rem;
+    font-size: var(--step-1);
+  }
+
+  .dialog-main ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .dialog-main li::marker {
+    color: var(--accent);
+  }
+
+  .dialog-side {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .side-block {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .side-block h3 {
+    font-size: var(--step-0);
+  }
+
+  .side-block.next {
+    border-color: color-mix(in srgb, var(--dev) 45%, var(--line));
+  }
+
+  .dialog-links {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .private-note {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>

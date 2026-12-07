@@ -1,0 +1,219 @@
+---
+import { site } from '../data/site';
+import { projectsByUpdate, statusLabel, formatMonth } from '../data/projects';
+
+const liveCount = projectsByUpdate.filter((p) => p.status === 'in-production').length;
+const devCount = projectsByUpdate.length - liveCount;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-meta">{site.title} in {site.location}</p>
+      <h1 id="hero-title">{site.name}</h1>
+      <p class="hero-lede">{site.valueProp}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact">Start a project</a>
+        <a class="btn btn-secondary" href="#projects">See my work</a>
+      </div>
+      <p class="hero-availability">{site.availability}</p>
+    </div>
+
+    <!-- The ship log: every project at a glance, newest activity first. -->
+    <aside class="shiplog" aria-labelledby="shiplog-title">
+      <div class="shiplog-head">
+        <h2 id="shiplog-title">Ship log</h2>
+        <p>{liveCount} live, {devCount} in progress</p>
+      </div>
+      <ol class="shiplog-list" role="list">
+        {
+          projectsByUpdate.map((project, index) => (
+            <li style={`--i: ${index}`}>
+              <a href={`#project-${project.slug}`} data-open-project={project.slug}>
+                <span class={`dot ${project.status === 'in-production' ? 'dot-live' : 'dot-dev'}`} aria-hidden="true" />
+                <span class="shiplog-title">{project.title}</span>
+                <span class="shiplog-type">{project.type}</span>
+                <span class="shiplog-status">
+                  <span class="visually-hidden">Status: </span>
+                  {statusLabel[project.status]}
+                  {project.status === 'in-development' && project.progress !== undefined && `, ${project.progress}%`}
+                </span>
+                <span class="shiplog-date">
+                  <span class="visually-hidden">Updated </span>
+                  {formatMonth(project.lastUpdated)}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 9vw, 7rem) clamp(4rem, 10vw, 7.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    align-items: end;
+  }
+
+  @media (min-width: 64rem) {
+    .hero-grid {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+
+  .hero-meta {
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 720;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'wdth' 90;
+  }
+
+  .hero-lede {
+    margin-top: 1.5rem;
+    max-width: 34ch;
+    font-size: var(--step-2);
+    line-height: 1.3;
+    font-family: var(--font-display);
+    font-weight: 450;
+    color: var(--ink);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .hero-availability {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  /* Ship log */
+  .shiplog {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .shiplog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.25rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .shiplog-head h2 {
+    font-size: var(--step-1);
+  }
+
+  .shiplog-head p {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .shiplog-list li + li {
+    border-top: 1px dashed var(--line);
+  }
+
+  .shiplog-list a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'dot title date'
+      '. meta meta';
+    column-gap: 0.75rem;
+    row-gap: 0.1rem;
+    align-items: center;
+    padding: 0.85rem 0.5rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .shiplog-list a:hover {
+    background: var(--surface-2);
+  }
+
+  .dot {
+    grid-area: dot;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+
+  .dot-live {
+    background: var(--live);
+    box-shadow: 0 0 0 4px var(--live-soft);
+  }
+
+  .dot-dev {
+    background: var(--dev);
+    box-shadow: 0 0 0 4px var(--dev-soft);
+  }
+
+  .shiplog-title {
+    grid-area: title;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+
+  .shiplog-type,
+  .shiplog-status {
+    grid-area: meta;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .shiplog-type {
+    justify-self: start;
+  }
+
+  .shiplog-status {
+    justify-self: end;
+  }
+
+  .shiplog-date {
+    grid-area: date;
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The one page-load moment: log entries arrive in order. */
+  @media (prefers-reduced-motion: no-preference) {
+    .shiplog-list li {
+      animation: log-in 520ms var(--ease) both;
+      animation-delay: calc(250ms + var(--i) * 90ms);
+    }
+
+    @keyframes log-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+  }
+</style>

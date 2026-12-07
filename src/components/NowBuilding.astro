@@ -1,0 +1,124 @@
+---
+import { projects } from '../data/projects';
+
+const current = projects.find((p) => p.nowBuilding);
+---
+
+{
+  current && (
+    <div class="now">
+      <div class="now-copy">
+        <h3>
+          <span class="now-pulse" aria-hidden="true" />
+          Now building: {current.title}
+        </h3>
+        <p>{current.description}</p>
+        {current.nextUp && (
+          <p class="now-next">
+            <strong>Next:</strong> {current.nextUp}
+          </p>
+        )}
+      </div>
+      <div class="now-side">
+        {current.progress !== undefined && (
+          <div class="progress">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span>{current.progress}%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label={`${current.title} progress`}
+              aria-valuenow={current.progress}
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div class="progress-fill" style={`width: ${current.progress}%`} />
+            </div>
+          </div>
+        )}
+        <button class="btn btn-quiet" type="button" data-open-project={current.slug} aria-haspopup="dialog">
+          Read about {current.title}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .now {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1.5px solid color-mix(in srgb, var(--dev) 50%, var(--line));
+    border-radius: var(--radius-lg);
+    background: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--dev-soft) 70%, var(--surface)) 0%,
+      var(--surface) 65%
+    );
+  }
+
+  @media (min-width: 48rem) {
+    .now {
+      grid-template-columns: 1.6fr 1fr;
+      align-items: center;
+    }
+  }
+
+  .now h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: var(--step-2);
+  }
+
+  .now-copy {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .now-copy p {
+    max-width: 60ch;
+  }
+
+  .now-next {
+    color: var(--muted);
+  }
+
+  .now-side {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .now-side .progress {
+    width: 100%;
+  }
+
+  .now-pulse {
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--dev);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dev) 60%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .now-pulse {
+      animation: pulse 2.4s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      70% {
+        box-shadow: 0 0 0 10px transparent;
+      }
+      100% {
+        box-shadow: 0 0 0 0 transparent;
+      }
+    }
+  }
+</style>

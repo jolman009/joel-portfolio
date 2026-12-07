@@ -1,0 +1,90 @@
+---
+import { site } from '../data/site';
+---
+
+{
+  site.experience.length > 0 && (
+    <section id="experience" class="section" aria-labelledby="experience-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="experience-title">Experience</h2>
+        </div>
+        <ol class="timeline" role="list">
+          {site.experience.map((item) => (
+            <li>
+              <p class="period">{item.period}</p>
+              <div class="entry">
+                <h3>{item.role}</h3>
+                <p class="org">{item.org}</p>
+                <p>{item.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .timeline {
+    display: grid;
+    max-width: 52rem;
+  }
+
+  .timeline li {
+    position: relative;
+    display: grid;
+    gap: 0.4rem 2rem;
+    padding: 0 0 2.25rem 1.75rem;
+    border-left: 2px solid var(--line);
+  }
+
+  .timeline li:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -0.5rem;
+    top: 0.3rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2.5px solid var(--accent);
+  }
+
+  .timeline li:first-child::before {
+    background: var(--accent);
+  }
+
+  @media (min-width: 40rem) {
+    .timeline li {
+      grid-template-columns: 9rem 1fr;
+    }
+  }
+
+  .period {
+    color: var(--muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entry {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 60ch;
+  }
+
+  h3 {
+    font-size: var(--step-1);
+  }
+
+  .org {
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>

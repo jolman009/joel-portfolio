@@ -1,0 +1,225 @@
+---
+import { site } from '../data/site';
+
+const nav = [
+  { href: '#projects', label: 'Projects' },
+  { href: '#about', label: 'About' },
+  ...(site.experience.length ? [{ href: '#experience', label: 'Experience' }] : []),
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">JG</span>
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <nav aria-label="Main">
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="visually-hidden">Menu</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+        </svg>
+      </button>
+      <ul id="site-nav" class="nav-list" role="list">
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <button class="theme-toggle" type="button" aria-label="Switch to dark theme">
+      <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"></path>
+      </svg>
+      <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" fill="currentColor"></circle>
+        <path
+          d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-right: auto;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+
+  nav {
+    position: relative;
+  }
+
+  .nav-list {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .nav-list a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+
+  .nav-list a:hover {
+    background: var(--surface-2);
+  }
+
+  .menu-toggle,
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .menu-toggle:hover,
+  .theme-toggle:hover {
+    border-color: var(--ink);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .icon-moon,
+  :global([data-theme='light']) .icon-sun {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    /* Hide the name visually on phones but keep it as the link's accessible name. */
+    .brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .menu-toggle {
+      display: grid;
+    }
+
+    .nav-list {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.6rem);
+      min-width: 12rem;
+      flex-direction: column;
+      padding: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .nav-list.is-open {
+      display: flex;
+    }
+
+    .nav-list a {
+      padding: 0.75rem 1rem;
+      font-size: var(--step-0);
+    }
+  }
+</style>
+
+<script>
+  // Theme toggle. The initial theme is set in Base.astro before paint.
+  const root = document.documentElement;
+  const themeButton = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
+
+  const syncLabel = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    themeButton.setAttribute('aria-label', `Switch to ${next} theme`);
+  };
+
+  themeButton.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', root.dataset.theme);
+    syncLabel();
+  });
+
+  // Follow the system setting until the visitor picks a theme themselves.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    if (localStorage.getItem('theme')) return;
+    root.dataset.theme = event.matches ? 'dark' : 'light';
+    syncLabel();
+  });
+
+  syncLabel();
+
+  // Mobile menu.
+  const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const menu = document.getElementById('site-nav')!;
+
+  const setMenu = (open: boolean) => {
+    menuButton.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+  };
+
+  menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+      setMenu(false);
+      menuButton.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!(event.target as HTMLElement).closest('nav')) setMenu(false);
+  });
+</script>

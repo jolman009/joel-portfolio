@@ -1,0 +1,143 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="wrap about-grid">
+    <div class="photo">
+      {
+        site.photo ? (
+          <img src={site.photo} alt={`Portrait of ${site.name}`} width="640" height="800" loading="lazy" decoding="async" />
+        ) : (
+          <div class="photo-placeholder" role="img" aria-label="Photo placeholder">
+            <span aria-hidden="true">JG</span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="about-copy">
+      <div class="section-head">
+        <h2 id="about-title">About</h2>
+      </div>
+      <div class="bio">
+        {site.bio.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+
+      <h3 class="skills-title">Skills and tools</h3>
+      <dl class="skills">
+        {
+          site.skills.map((group) => (
+            <div class="skill-row">
+              <dt>{group.area}</dt>
+              <dd>
+                <ul class="chips" role="list">
+                  {group.items.map((item) => (
+                    <li class="chip">{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: clamp(2rem, 6vw, 4.5rem);
+  }
+
+  @media (min-width: 56rem) {
+    .about-grid {
+      grid-template-columns: minmax(16rem, 0.8fr) 1.6fr;
+      align-items: start;
+    }
+
+    .photo {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .photo {
+    max-width: 22rem;
+  }
+
+  /* On small screens, lead with the words and keep the photo modest. */
+  @media (max-width: 55.99rem) {
+    .photo {
+      order: 1;
+      max-width: 14rem;
+    }
+  }
+
+  .photo img,
+  .photo-placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .photo-placeholder {
+    display: grid;
+    place-items: center;
+    background:
+      repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--accent) 10%, transparent) 14px 15px),
+      var(--accent-soft);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 700;
+  }
+
+  .section-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .bio {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 62ch;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .skills-title {
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    font-size: var(--step-1);
+  }
+
+  .skills {
+    margin: 0;
+    display: grid;
+  }
+
+  .skill-row {
+    display: grid;
+    gap: 0.6rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 40rem) {
+    .skill-row {
+      grid-template-columns: 10rem 1fr;
+      align-items: baseline;
+    }
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

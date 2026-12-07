@@ -1,0 +1,173 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import { formatMonth, type Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const thumb = project.screenshots[0];
+const searchText = [project.title, project.type, project.description, project.role, ...project.techStack, ...project.features]
+  .join(' ')
+  .toLowerCase();
+---
+
+<li
+  class="card"
+  data-status={project.status}
+  data-type={project.type}
+  data-tech={project.techStack.join('|')}
+  data-search={searchText}
+  data-title={project.title}
+  data-updated={project.lastUpdated}
+  data-start={project.startDate}
+>
+  <div class="card-thumb">
+    {
+      thumb && (
+        <img src={thumb.src} alt="" width="800" height="500" loading="lazy" decoding="async" />
+      )
+    }
+  </div>
+  <div class="card-body">
+    <div class="card-badges">
+      <StatusBadge status={project.status} isPrivate={project.isPrivate} />
+      <span class="badge badge-type">{project.type}</span>
+    </div>
+    <h3>
+      <button class="card-open" type="button" data-open-project={project.slug} aria-haspopup="dialog">
+        {project.title}
+      </button>
+    </h3>
+    <p class="card-desc">{project.description}</p>
+
+    {
+      project.status === 'in-development' && project.progress !== undefined && (
+        <div class="progress">
+          <div class="progress-label">
+            <span>Progress</span>
+            <span>{project.progress}%</span>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label={`${project.title} progress`}
+            aria-valuenow={project.progress}
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="progress-fill" style={`width: ${project.progress}%`} />
+          </div>
+        </div>
+      )
+    }
+
+    <ul class="chips" role="list" aria-label="Tech stack">
+      {project.techStack.slice(0, 5).map((tech) => <li class="chip">{tech}</li>)}
+      {project.techStack.length > 5 && <li class="chip">+{project.techStack.length - 5} more</li>}
+    </ul>
+    <p class="card-date">Updated {formatMonth(project.lastUpdated)}</p>
+  </div>
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition:
+      transform 200ms var(--ease),
+      border-color 200ms var(--ease),
+      box-shadow 200ms var(--ease);
+  }
+
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card:hover img {
+      transform: scale(1.025);
+    }
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  .card-thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms var(--ease);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    flex: 1;
+    padding: 1.25rem 1.25rem 1.1rem;
+  }
+
+  .card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  /* The title button covers the whole card so the full card is clickable,
+     while keyboard and screen reader users get one clear control. */
+  .card-open {
+    all: unset;
+    cursor: pointer;
+  }
+
+  .card-open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .card-open:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.card-open:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .card-desc {
+    color: var(--muted);
+  }
+
+  .card-date {
+    margin-top: auto;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>

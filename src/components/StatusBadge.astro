@@ -1,0 +1,13 @@
+---
+import { statusLabel, type ProjectStatus } from '../data/projects';
+
+interface Props {
+  status: ProjectStatus;
+  isPrivate?: boolean;
+}
+
+const { status, isPrivate = false } = Astro.props;
+---
+
+<span class={`badge ${status === 'in-production' ? 'badge-live' : 'badge-dev'}`}>{statusLabel[status]}</span>
+{isPrivate && <span class="badge badge-private">Private / NDA</span>}
