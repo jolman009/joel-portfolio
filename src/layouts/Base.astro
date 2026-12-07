@@ -31,7 +31,7 @@ const personSchema = {
   jobTitle: site.title,
   url: site.url,
   address: { '@type': 'PostalAddress', addressLocality: 'Brownsville', addressRegion: 'TX', addressCountry: 'US' },
-  sameAs: [site.links.github, site.links.linkedin, site.links.x],
+  sameAs: [site.links.github, site.links.linkedin, site.links.x].filter(Boolean),
 };
 ---
 

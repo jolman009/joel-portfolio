@@ -6,7 +6,7 @@
 
 export const site = {
   /** Your production URL, no trailing slash. Used for SEO, Open Graph and the sitemap. */
-  url: 'https://joelguzman.dev',
+  url: 'https://joel-portfolio-neon.vercel.app',
 
   name: 'Joel Guzman',
   title: 'Full-stack developer',
@@ -26,11 +26,12 @@ export const site = {
   availability: 'Open to freelance projects and full-time roles.',
 
   links: {
-    // TODO: replace with your real addresses.
+    // TODO: replace the email with the address you want visitors to use.
     email: 'hello@joelguzman.dev',
-    github: 'https://github.com/your-github-username',
-    linkedin: 'https://www.linkedin.com/in/your-linkedin-handle',
-    x: 'https://x.com/your-x-handle',
+    github: 'https://github.com/jolman009',
+    // Add your LinkedIn profile URL here. Left empty, it's hidden everywhere.
+    linkedin: '',
+    x: 'https://x.com/guzman_joel',
   },
 
   /**
@@ -46,10 +47,10 @@ export const site = {
 
   /** Skills grouped by area. Order matters: put what you're strongest at first. */
   skills: [
-    { area: 'Frontend', items: ['TypeScript', 'React', 'Next.js', 'Astro', 'HTML & CSS', 'Tailwind CSS'] },
-    { area: 'Backend', items: ['Node.js', 'Express', 'PostgreSQL', 'Supabase', 'REST APIs', 'Prisma'] },
-    { area: 'Mobile', items: ['React Native', 'Expo'] },
-    { area: 'Tools & hosting', items: ['Git & GitHub', 'Vercel', 'Docker', 'Figma', 'Playwright'] },
+    { area: 'Frontend', items: ['TypeScript', 'React', 'Next.js', 'Angular', 'Vite', 'Tailwind CSS', 'HTML & CSS'] },
+    { area: 'Backend', items: ['Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Prisma', 'FastAPI'] },
+    { area: 'Mobile', items: ['React Native', 'Expo', 'Android', 'Google Play releases'] },
+    { area: 'Services & tools', items: ['Stripe', 'Vercel', 'Render', 'Git & GitHub', 'Playwright', 'Sentry'] },
   ],
 
   /**

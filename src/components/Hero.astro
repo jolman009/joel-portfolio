@@ -4,6 +4,8 @@ import { projectsByUpdate, statusLabel, formatMonth } from '../data/projects';
 
 const liveCount = projectsByUpdate.filter((p) => p.status === 'in-production').length;
 const devCount = projectsByUpdate.length - liveCount;
+const SHIPLOG_SIZE = 6;
+const recent = projectsByUpdate.slice(0, SHIPLOG_SIZE);
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -27,7 +29,7 @@ const devCount = projectsByUpdate.length - liveCount;
       </div>
       <ol class="shiplog-list" role="list">
         {
-          projectsByUpdate.map((project, index) => (
+          recent.map((project, index) => (
             <li style={`--i: ${index}`}>
               <a href={`#project-${project.slug}`} data-open-project={project.slug}>
                 <span class={`dot ${project.status === 'in-production' ? 'dot-live' : 'dot-dev'}`} aria-hidden="true" />
@@ -47,6 +49,11 @@ const devCount = projectsByUpdate.length - liveCount;
           ))
         }
       </ol>
+      {
+        projectsByUpdate.length > SHIPLOG_SIZE && (
+          <a class="shiplog-all" href="#projects">See all {projectsByUpdate.length} projects</a>
+        )
+      }
     </aside>
   </div>
 </section>
@@ -129,6 +136,14 @@ const devCount = projectsByUpdate.length - liveCount;
 
   .shiplog-head p {
     color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .shiplog-all {
+    display: block;
+    padding: 0.85rem 0.5rem 0.25rem;
+    border-top: 1px solid var(--line);
+    font-weight: 700;
     font-size: var(--step--1);
   }
 
