@@ -30,8 +30,7 @@ export const site = {
     // private: messages from the contact form reach you through Formspree instead.
     email: '',
     github: 'https://github.com/jolman009',
-    // Add your LinkedIn profile URL here. Left empty, it's hidden everywhere.
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/jguzman-a1b2c3/',
     x: 'https://x.com/guzman_joel',
   },
 
