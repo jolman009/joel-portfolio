@@ -103,16 +103,16 @@ vercel --prod
 
 ## Customization checklist
 
-- [ ] `src/data/site.ts`: real `url`, `title`, `valueProp`, `bio`, `availability`.
+- [x] `src/data/site.ts`: `url`, `bio` and `experience`.
+- [ ] `src/data/site.ts`: review `title`, `valueProp` and `availability`.
 - [x] `src/data/site.ts`: GitHub and X links.
-- [ ] `src/data/site.ts`: real `email`, and your `linkedin` URL (hidden while empty).
-- [ ] `src/data/site.ts`: replace the placeholder `experience` entries, or empty the array to hide the section.
+- [x] `src/data/site.ts`: LinkedIn link. Contact form connected to Formspree.
+- [ ] Optional: a public `email` (hidden while empty).
 - [ ] `src/data/site.ts`: review `skills`.
 - [ ] Photo: add `public/joel.jpg` (4:5, about 800×1000) and set `photo: '/joel.jpg'`.
 - [x] `src/data/projects.ts`: real projects, imported from Project Switchboard.
 - [ ] `public/projects/`: add real screenshots for JotFlow and Project Switchboard (both use illustrations for now).
 - [ ] JotFlow: fix the live site (it fails with "supabaseUrl is required"), then add its `liveUrl`.
 - [ ] `public/og.png`: update the social share image if your featured projects change (1200×630).
-- [ ] Contact: add a Formspree endpoint, or leave it on email.
 - [ ] Analytics (optional): in the Vercel dashboard, open your project and turn on **Analytics** under the Analytics tab, then follow its one-step setup. Or paste another provider's script into `src/layouts/Base.astro` inside `<head>`.
 - [ ] After deploying, test your link previews with [opengraph.xyz](https://www.opengraph.xyz) and submit `https://your-domain/sitemap-index.xml` in Google Search Console.
