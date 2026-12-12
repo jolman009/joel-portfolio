@@ -391,7 +391,7 @@ export const projects: Project[] = [
     challenges: ['Its original database couldn’t be restored, so I rebuilt the Supabase backend from scratch.'],
     liveUrl: 'https://diamondiq.netlify.app',
     repoUrl: 'https://github.com/jolman009/diamond-IQ-trainer',
-    screenshots: [{ src: '/projects/diamond-iq.webp', alt: 'Diamond IQ welcome screen: “Train Your Baseball IQ” with sign-in and create-account buttons' }],
+    screenshots: [{ src: '/projects/diamond-iq.webp', alt: 'Diamond IQ landing page: “Train your baseball IQ” with a try-it-now game situation card and create-account buttons' }],
     startDate: '2026-01',
     lastUpdated: '2026-06',
     progress: 60,
