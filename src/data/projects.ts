@@ -154,14 +154,14 @@ export const projects: Project[] = [
     lastUpdated: '2026-12',
   },
   {
-    slug: 'diamond-card-vault',
-    title: 'Diamond Card Vault',
+    slug: 'cardpulse',
+    title: 'CardPulse',
     type: 'Web app',
     status: 'in-production',
     description:
       'Snap a photo of a sports card and find out what it’s worth, then organize your collection into binders and boxes.',
     details: [
-      'Diamond Card Vault reads the player, year and set from a photo, files the card in your collection and keeps a value estimate up to date using eBay comparables.',
+      'CardPulse reads the player, year and set from a photo, files the card in your collection and keeps a value estimate up to date using eBay comparables.',
       'A built-in advisor suggests whether to grade, sell or hold each card, and collectors can share showcase cards of their best pulls.',
     ],
     role: 'Product and development, built with Lovable and deployed on Vercel.',
@@ -173,8 +173,8 @@ export const projects: Project[] = [
       'Binders and boxes to organize a collection',
       'Shareable showcase cards and CSV export',
     ],
-    liveUrl: 'https://diamond-card-vault.vercel.app',
-    screenshots: [{ src: '/projects/diamond-card-vault.webp', alt: 'Diamond Vault home page: “Know what every card you own is worth.” with scan, confirm and track steps' }],
+    liveUrl: 'https://cardpulse.app',
+    screenshots: [{ src: '/projects/cardpulse.webp', alt: 'CardPulse home page: “Know what every card you own is worth.” with scan, confirm and track steps' }],
     startDate: '2026-10',
     lastUpdated: '2026-12',
   },
